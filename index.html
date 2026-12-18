@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://wiflkrteflvdbekjrjmw.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://wiflkrteflvdbekjrjmw.supabase.co; form-action 'none'; base-uri 'none'">
 <title>Certano</title>
 <link rel="stylesheet" href="stijl.css">
 <link rel="stylesheet" href="vragen.css">
@@ -20,8 +20,24 @@
     <label for="wachtwoord">Wachtwoord</label>
     <input id="wachtwoord" type="password" autocomplete="current-password" required>
     <button type="submit">Inloggen</button>
-    <p id="inlogmelding" class="fout" role="alert"></p>
   </form>
+  <form id="tweede" hidden novalidate>
+    <h1 id="tweedekop"></h1>
+    <div id="instellen" hidden>
+      <ol>
+        <li>Open een authenticator-app op je telefoon, zoals Google Authenticator of Microsoft Authenticator.</li>
+        <li>Voeg daarin een account toe en scan deze code.</li>
+        <li>Vul hieronder de 6 cijfers in die de app toont.</li>
+      </ol>
+      <img id="qr" alt="QR-code voor je authenticator-app" width="200" height="200">
+      <details><summary>Scannen lukt niet</summary><p>Kies in de app voor handmatig invoeren en typ deze sleutel:</p><p><code id="geheim"></code></p></details>
+    </div>
+    <label for="code">Code van 6 cijfers</label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+    <button type="submit">Bevestigen</button>
+    <button type="button" id="terug" class="tweede">Terug</button>
+  </form>
+  <p id="inlogmelding" class="fout" role="alert"></p>
 </main>
 
 <div id="werk" hidden>

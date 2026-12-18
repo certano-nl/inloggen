@@ -70,3 +70,10 @@ fieldset input { width: auto; accent-color: var(--accent); }
   header { padding: .5rem 1rem; }
 }
 @media print { header, nav, form, #probleem { display: none !important; } .kolommen { display: block; } }
+#instellen ol { margin: 0 0 1rem; padding-left: 1.25rem; }
+#instellen li { margin-bottom: .375rem; }
+#qr { display: block; margin: 0 auto 1rem; padding: .5rem; background: #fff; border-radius: .5rem; }
+#geheim { font-size: 1rem; overflow-wrap: anywhere; }
+#code { font-size: 1.25rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.app .kaart button.tweede { margin-top: .5rem; }
+.app .kaart #inlogmelding { margin: 1rem 0 0; }

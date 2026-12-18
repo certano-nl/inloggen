@@ -28,10 +28,50 @@
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.access_token) return r.status;
+    neem(d);
+    return 200;
+  }
+  function neem(d) {
     bewijs = d.access_token;
     geldigTot = Date.now() + ((d.expires_in ?? 3600) - 60) * 1000;
-    bewaar(d.refresh_token);
-    return 200;
+    bewaar(compleet() ? d.refresh_token : null);     // een halve inlog bewaren we niet
+  }
+  // Alleen om het juiste scherm te tonen; de functie controleert dit zelf aan het getekende token.
+  function compleet() {
+    try { return JSON.parse(atob(bewijs.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal === "aal2"; } catch { return false; }
+  }
+
+  // --- tweede stap: code uit de authenticator-app ---
+  let factor = null;
+  async function auth(methode, pad, inhoud) {
+    const r = await fetch(`${SUPABASE}/auth/v1/${pad}`, {
+      method: methode, credentials: "omit", headers: { apikey: SLEUTEL, Authorization: `Bearer ${bewijs}`, "Content-Type": "application/json" },
+      body: inhoud && JSON.stringify(inhoud),
+    });
+    return { status: r.status, d: await r.json().catch(() => ({})) };
+  }
+  async function tweedeStap() {
+    const { status, d } = await auth("GET", "user");
+    if (status !== 200) throw new Melding("Inloggen is niet gelukt. Probeer het opnieuw.");
+    const totp = (d.factors ?? []).filter((f) => f.factor_type === "totp");
+    factor = totp.find((f) => f.status === "verified")?.id ?? null;
+    const eerste = !factor;
+    if (eerste) {
+      for (const f of totp) await auth("DELETE", `factors/${f.id}`);   // eerder begonnen en niet afgemaakt
+      const n = await auth("POST", "factors", { factor_type: "totp", friendly_name: "Certano", issuer: "Certano" });
+      if (n.status !== 200 || !n.d.totp) throw new Melding("De tweede stap kon niet worden ingesteld. Probeer het opnieuw.");
+      factor = n.d.id;
+      $("qr").src = `data:image/svg+xml;utf-8,${encodeURIComponent(n.d.totp.qr_code)}`;
+      $("geheim").textContent = n.d.totp.secret.replace(/(.{4})(?=.)/g, "$1 ");
+    }
+    $("tweedekop").textContent = eerste ? "Stel de tweede stap in" : "Vul je code in";
+    $("instellen").hidden = !eerste;
+    $("inloggen").hidden = true; $("tweede").hidden = false; $("inlog").hidden = false; $("code").value = ""; $("code").focus();
+  }
+  function wisTweede() {
+    factor = null;
+    $("tweede").hidden = true; $("inloggen").hidden = false;
+    $("qr").removeAttribute("src"); $("geheim").textContent = ""; $("code").value = "";
   }
   let vernieuwing = null;
   async function zorgVoorBewijs() {
@@ -44,7 +84,7 @@
   }
   function uit(tekst = "") {
     loop++;
-    bewijs = ""; huidig = null; bewaar(null);
+    bewijs = ""; huidig = null; bewaar(null); wisTweede();
     $("werk").hidden = true; $("inlog").hidden = false; $("inlogmelding").textContent = tekst;
     $("antwoorden").replaceChildren(); $("lijst").replaceChildren(); $("vraag").value = "";
     $("email").focus();
@@ -62,6 +102,7 @@
     const d = await r.json().catch(() => ({}));
     if (r.ok) return d;
     if (r.status === 401) { uit("Je bent uitgelogd. Log opnieuw in."); throw new Melding(""); }
+    if (d.tweede_stap) { uit("Log opnieuw in en bevestig met de code uit je app."); throw new Melding(""); }
     throw Object.assign(new Melding(d.melding ?? "Er ging iets mis. Probeer het opnieuw."), { tijdelijk: r.status === 504 || r.status === 546 || r.status === 502 });
   }
 
@@ -233,7 +274,7 @@
       const k = e.target.querySelector("button[type=submit]");
       if (k.disabled) return;
       k.disabled = true;
-      try { await werk(); } catch (x) { $(id === "inloggen" ? "inlogmelding" : "melding").textContent = x instanceof Melding ? x.message : "Er ging iets mis met de verbinding. Probeer het opnieuw."; }
+      try { await werk(); } catch (x) { $(id === "inloggen" || id === "tweede" ? "inlogmelding" : "melding").textContent = x instanceof Melding ? x.message : "Er ging iets mis met de verbinding. Probeer het opnieuw."; }
       k.disabled = false;
     });
   }
@@ -242,8 +283,23 @@
     const s = await inlog("password", { email: $("email").value.trim(), password: $("wachtwoord").value });
     $("wachtwoord").value = "";
     if (s !== 200) throw new Melding(s === 429 ? "Te veel pogingen. Wacht even en probeer het opnieuw." : "E-mailadres of wachtwoord klopt niet.");
-    await begin();
+    await tweedeStap();
   });
+  formulier("tweede", async () => {
+    $("inlogmelding").textContent = "";
+    const code = $("code").value.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(code)) throw new Melding("Vul de 6 cijfers uit je app in.");
+    const c = await auth("POST", `factors/${factor}/challenge`, {});
+    const v = c.status === 200 ? await auth("POST", `factors/${factor}/verify`, { challenge_id: c.d.id, code }) : c;
+    if (v.status === 200 && v.d.access_token) {
+      neem(v.d);
+      if (compleet()) { wisTweede(); return await begin(); }
+    }
+    $("code").value = ""; $("code").focus();
+    if (v.status === 401) { uit("Dat duurde te lang. Log opnieuw in."); return; }
+    throw new Melding(v.status === 429 ? "Te veel pogingen. Wacht even en probeer het opnieuw." : "Deze code klopt niet. Wacht op een nieuwe code en probeer het opnieuw.");
+  });
+  $("terug").addEventListener("click", () => uit());
   formulier("vraagformulier", async () => {
     $("melding").textContent = "";
     if ($("vraag").value.trim().length < 5 || !$("peildatum").value) throw new Melding("Vul een vraag en een peildatum in.");
@@ -279,7 +335,7 @@
   });
 
   (async () => {
-    if (bewaard() && await zorgVoorBewijs().catch(() => false)) await begin();
-    else { $("inlog").hidden = false; $("email").focus(); }
+    if (bewaard() && await zorgVoorBewijs().catch(() => false) && compleet()) await begin();
+    else uit();
   })();
 })();
