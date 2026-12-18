@@ -4,9 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://wiflkrteflvdbekjrjmw.supabase.co; form-action 'none'; base-uri 'none'">
 <title>Certano</title>
 <link rel="stylesheet" href="stijl.css">
+<link rel="stylesheet" href="vragen.css">
 </head>
-<body><main><p class="merk">Certano</p><h1>Inloggen gaat via Claude</h1>
-<p>Open Claude en kies daar de koppeling van Certano. Je komt dan vanzelf op de juiste pagina.</p></main></body>
+<body class="app">
+<main id="inlog" class="kaart" hidden>
+  <p class="merk">Certano</p>
+  <form id="inloggen" novalidate>
+    <h1>Inloggen</h1>
+    <label for="email">E-mailadres</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="wachtwoord">Wachtwoord</label>
+    <input id="wachtwoord" type="password" autocomplete="current-password" required>
+    <button type="submit">Inloggen</button>
+    <p id="inlogmelding" class="fout" role="alert"></p>
+  </form>
+</main>
+
+<div id="werk" hidden>
+  <header>
+    <p class="merk">Certano</p>
+    <button id="nieuw" type="button" class="stil">Nieuwe vraag</button>
+    <button id="uitloggen" type="button" class="stil">Uitloggen</button>
+  </header>
+  <div class="kolommen">
+    <nav aria-label="Eerdere vragen"><h2>Eerdere vragen</h2><ol id="lijst"></ol><p id="leeg" class="zacht">Je vragen komen hier te staan.</p></nav>
+    <main id="vlak">
+      <form id="vraagformulier" novalidate>
+        <h1>Stel een fiscale vraag</h1>
+        <p class="zacht">Certano zoekt in de Wet Vpb 1969 en de Wet IB 2001. Rechtspraak, besluiten en andere wetten zitten er nog niet in.</p>
+        <label for="vraag">Vraag en feiten</label>
+        <textarea id="vraag" rows="6" maxlength="8000" required></textarea>
+        <p class="zacht klein">Gebruik geen namen, BSN's of andere klantgegevens.</p>
+        <div class="rij">
+          <div><label for="peildatum">Peildatum</label><input id="peildatum" type="date" required></div>
+          <button type="submit">Onderzoek starten</button>
+        </div>
+      </form>
+      <article id="dossier" hidden>
+        <h1 id="titel" tabindex="-1"></h1>
+        <p id="gegevens" class="zacht"></p>
+        <div id="antwoorden"></div>
+        <section id="voortgang" hidden><h2 id="voortgangkop">Onderzoek loopt</h2><ol id="stappen"></ol></section>
+        <div id="probleem" hidden><p class="fout" id="probleemtekst" role="alert"></p><button id="hervat" type="button" class="tweede">Verder gaan</button></div>
+        <form id="vervolg" hidden novalidate>
+          <label for="vervolgvraag">Vervolgvraag of ontbrekend feit</label>
+          <textarea id="vervolgvraag" rows="3" maxlength="4000" required></textarea>
+          <button type="submit">Verder onderzoeken</button>
+        </form>
+        <form id="oordeelformulier" hidden novalidate>
+          <fieldset><legend>Klopt dit antwoord?</legend>
+            <label><input type="radio" name="oordeel" value="goed"> Goed</label>
+            <label><input type="radio" name="oordeel" value="deels"> Deels goed</label>
+            <label><input type="radio" name="oordeel" value="fout"> Fout</label>
+          </fieldset>
+          <label for="toelichting">Wat klopt er niet of ontbreekt?</label>
+          <textarea id="toelichting" rows="2" maxlength="4000"></textarea>
+          <button type="submit" class="tweede">Oordeel opslaan</button>
+          <p id="oordeelmelding" role="status"></p>
+        </form>
+      </article>
+      <p id="melding" class="fout" role="alert"></p>
+    </main>
+  </div>
+</div>
+<noscript>Deze pagina heeft JavaScript nodig.</noscript>
+<script src="vragen.js"></script>
+</body>
 </html>
