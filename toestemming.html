@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://wiflkrteflvdbekjrjmw.supabase.co; form-action 'none'; base-uri 'none'">
+<title>Certano – inloggen</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<main hidden>
+  <p class="merk">Certano</p>
+  <form id="inloggen" hidden novalidate>
+    <h1>Inloggen</h1>
+    <p>Log in om Claude toegang te geven tot de bronnen van Certano.</p>
+    <label for="email">E-mailadres</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="wachtwoord">Wachtwoord</label>
+    <input id="wachtwoord" type="password" autocomplete="current-password" required>
+    <button type="submit">Inloggen</button>
+  </form>
+  <section id="toestemming" hidden>
+    <h1>Claude toegang geven?</h1>
+    <p>Je bent ingelogd als <strong id="wie"></strong>.</p>
+    <p><strong id="app"></strong> mag dan wetteksten zoeken en lezen in de bronnen van Certano. Wijzigen kan niet.</p>
+    <p class="klein">Je gaat daarna terug naar <span id="terug"></span>.</p>
+    <button id="ja" type="button">Toegang geven</button>
+    <button id="nee" type="button" class="tweede">Weigeren</button>
+  </section>
+  <p id="melding" role="alert"></p>
+</main>
+<noscript>Deze pagina heeft JavaScript nodig.</noscript>
+<script src="toestemming.js"></script>
+</body>
+</html>
